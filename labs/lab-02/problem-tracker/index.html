@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Problem Tracker Dashboard</title>
+  <style>
+    :root {
+      --bg-page: #071224;
+      --bg-surface: #0d1e38;
+      --bg-elevated: #132a4d;
+      --bg-hover: #18345e;
+      --border: #274c82;
+      --border-strong: #3b6db3;
+      --text-primary: #f1f6fd;
+      --text-secondary: #c2d7f5;
+      --text-muted: #98b9e6;
+      --accent: #7dd3fc;
+      --accent-hover: #bae6fd;
+      --accent-text: #061325;
+      --accent-soft: rgba(125, 211, 252, 0.14);
+      --focus-ring: #7dd3fc;
+      --danger-bg: #3b1420;
+      --danger-border: #fb7185;
+      --danger-text: #fecdd3;
+      --shadow: 0 10px 28px rgba(2, 8, 20, 0.45);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: radial-gradient(circle at top right, #0f274a 0%, var(--bg-page) 55%);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Accessible Skip Link & Focus States */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 100;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Shell & Top Header */
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Primary Navigation Bar */
+    .main-nav {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      min-height: 42px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .nav-tab[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .nav-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(7, 18, 36, 0.35);
+      color: inherit;
+    }
+
+    .nav-tab[aria-pressed="true"] .nav-badge {
+      background: rgba(6, 19, 37, 0.16);
+    }
+
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-wrap label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Summary KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+      transform: translateY(-1px);
+    }
+
+    .kpi-card.is-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .kpi-card.attention {
+      border-left: 4px solid #fb7185;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .kpi-hint {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.18rem;
+      color: var(--text-primary);
+    }
+
+    .panel-header p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      display: block;
+      margin-top: 5px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea,
+    select.form-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.95rem;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="text"]::placeholder,
+    input[type="search"]::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-actions .btn-primary {
+      flex: 1;
+    }
+
+    /* Attention Callout */
+    .attention-banner {
+      background: rgba(125, 211, 252, 0.1);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .attention-banner strong {
+      color: var(--text-primary);
+    }
+
+    /* Problem List & Cards */
+    .list-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .list-toolbar h2 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-input-wrap input[type="search"] {
+      flex: 1;
+    }
+
+    .search-clear-btn {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+    }
+
+    .status-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .status-filter-tabs {
+      gap: 6px;
+    }
+
+    .status-tab {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+    }
+
+    .count-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .problem-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .problem-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .problem-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .problem-item.priority-daily { border-left-color: #fb7185; }
+    .problem-item.priority-weekly { border-left-color: #fbbf24; }
+    .problem-item.priority-monthly { border-left-color: #60a5fa; }
+    .problem-item.priority-rarely { border-left-color: #94a3b8; }
+
+    .problem-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .problem-item h3 {
+      margin: 0 0 6px;
+      font-size: 1.06rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .problem-item p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .problem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .frequency-label,
+    .status-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .frequency-select,
+    .status-select {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .frequency-select.freq-daily {
+      background: #3b1623;
+      border-color: #fb7185;
+      color: #fecdd3;
+    }
+
+    .frequency-select.freq-weekly {
+      background: #32240c;
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    .frequency-select.freq-monthly {
+      background: #0f2b4d;
+      border-color: #60a5fa;
+      color: #dbeafe;
+    }
+
+    .frequency-select.freq-rarely {
+      background: #182942;
+      border-color: #94a3b8;
+      color: #e2e8f0;
+    }
+
+    .status-select.status-open {
+      background: #331d0c;
+      border-color: #fb923c;
+      color: #ffedd5;
+    }
+
+    .status-select.status-in_progress {
+      background: #0a2e3d;
+      border-color: #22d3ee;
+      color: #cffafe;
+    }
+
+    .status-select.status-solved {
+      background: #0c3324;
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+
+    .problem-item.status-solved h3 {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .problem-timestamp {
+      display: inline-block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .delete-btn {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      color: var(--danger-text);
+      min-height: 38px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-btn:hover {
+      background: #581829;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--text-primary);
+      font-size: 1.08rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 860px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .problem-item {
+        flex-direction: column;
+      }
+
+      .delete-btn {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to problem dashboard</a>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PT</div>
+        <div>
+          <h1>Problem Tracker Dashboard</h1>
+          <p>Capture recurring friction, see what happens most often, and stay organized.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="jump-to-form-btn">+ Log New Problem</button>
+      </div>
+    </header>
+
+    <!-- Easy-to-Understand Navigation & Sort Controls -->
+    <nav class="main-nav" aria-label="Problem frequency views">
+      <div class="nav-tabs" role="group" aria-label="Filter problems by frequency">
+        <button type="button" class="nav-tab" data-filter="all" aria-pressed="true">
+          All Problems <span class="nav-badge" id="nav-count-all">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-filter="daily" aria-pressed="false">
+          Needs Attention (Daily) <span class="nav-badge" id="nav-count-daily">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-filter="weekly" aria-pressed="false">
+          Weekly <span class="nav-badge" id="nav-count-weekly">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-filter="monthly" aria-pressed="false">
+          Monthly <span class="nav-badge" id="nav-count-monthly">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-filter="rarely" aria-pressed="false">
+          Rarely <span class="nav-badge" id="nav-count-rarely">0</span>
+        </button>
+      </div>
+
+      <div class="sort-wrap">
+        <label for="sort-select">Order:</label>
+        <select id="sort-select" class="form-select" style="width:auto;min-width:175px;">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="frequency">Most Frequent First</option>
+        </select>
+      </div>
+    </nav>
+
+    <!-- Summary KPI Cards -->
+    <section class="kpi-grid" aria-label="Problem summary metrics">
+      <button type="button" class="kpi-card is-active" data-kpi-filter="all">
+        <span class="kpi-label">Total Logged</span>
+        <span class="kpi-value" id="kpi-total">0</span>
+        <span class="kpi-hint">View every captured problem</span>
+      </button>
+      <button type="button" class="kpi-card attention" data-kpi-filter="daily">
+        <span class="kpi-label">Needs Attention</span>
+        <span class="kpi-value" id="kpi-daily">0</span>
+        <span class="kpi-hint">Daily problems to prioritize</span>
+      </button>
+      <button type="button" class="kpi-card" data-kpi-filter="weekly">
+        <span class="kpi-label">Weekly Issues</span>
+        <span class="kpi-value" id="kpi-weekly">0</span>
+        <span class="kpi-hint">Recurring every week</span>
+      </button>
+      <button type="button" class="kpi-card" data-kpi-filter="monthly">
+        <span class="kpi-label">Monthly Issues</span>
+        <span class="kpi-value" id="kpi-monthly">0</span>
+        <span class="kpi-hint">Periodic monthly friction</span>
+      </button>
+    </section>
+
+    <!-- Main 2-Column Dashboard -->
+    <main id="main-content" class="dashboard-grid" tabindex="-1">
+      <!-- Capture Form Panel -->
+      <section class="panel" id="capture-section" aria-labelledby="capture-heading">
+        <div class="panel-header">
+          <h2 id="capture-heading">Log a Problem</h2>
+          <p>Record what went wrong and how often it happens.</p>
+        </div>
+
+        <form id="problem-form">
+          <div class="form-group">
+            <label for="title-input">Problem Title <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="title-input"
+              placeholder="e.g., Printer disconnects from Wi-Fi"
+              required
+              aria-describedby="title-hint"
+            >
+            <span id="title-hint" class="field-hint">Required. Use a short, clear summary.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="description-input">Description &amp; Context</label>
+            <textarea
+              id="description-input"
+              placeholder="What happened, and when did you notice it?"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="frequency-input">How often does this happen?</label>
+            <select id="frequency-input" class="form-select" required aria-describedby="frequency-hint">
+              <option value="daily">Daily — Needs immediate attention</option>
+              <option value="weekly" selected>Weekly — Regular friction</option>
+              <option value="monthly">Monthly — Periodic issue</option>
+              <option value="rarely">Rarely — Occasional occurrence</option>
+            </select>
+            <span id="frequency-hint" class="field-hint">Daily problems are highlighted first for action.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="status-input">Status</label>
+            <select id="status-input" class="form-select" required aria-describedby="status-hint">
+              <option value="open" selected>Open — Needs action</option>
+              <option value="in_progress">In Progress — Currently working on it</option>
+              <option value="solved">Solved — Resolved</option>
+            </select>
+            <span id="status-hint" class="field-hint">Track whether an issue is open, in progress, or solved.</span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Problem</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Organized Problems Panel -->
+      <section class="panel" aria-labelledby="problems-heading">
+        <div class="list-toolbar">
+          <div>
+            <h2 id="problems-heading">All Logged Problems</h2>
+          </div>
+          <span class="count-pill" id="problem-count">0 problems</span>
+        </div>
+
+        <div class="search-bar" role="search" aria-label="Search logged problems">
+          <label for="search-input" class="search-label">Search title:</label>
+          <div class="search-input-wrap">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Filter problems by title..."
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="clear-search-btn"
+              class="btn search-clear-btn"
+              aria-label="Clear title search"
+              hidden
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="status-filter-bar">
+          <span class="search-label" id="status-filter-label">Status:</span>
+          <div class="nav-tabs status-filter-tabs" role="group" aria-labelledby="status-filter-label">
+            <button type="button" class="nav-tab status-tab" data-status-filter="all" aria-pressed="true">
+              All <span class="nav-badge" id="status-count-all">0</span>
+            </button>
+            <button type="button" class="nav-tab status-tab" data-status-filter="open" aria-pressed="false">
+              Open <span class="nav-badge" id="status-count-open">0</span>
+            </button>
+            <button type="button" class="nav-tab status-tab" data-status-filter="in_progress" aria-pressed="false">
+              In Progress <span class="nav-badge" id="status-count-in_progress">0</span>
+            </button>
+            <button type="button" class="nav-tab status-tab" data-status-filter="solved" aria-pressed="false">
+              Solved <span class="nav-badge" id="status-count-solved">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="attention-banner" id="attention-banner" hidden>
+          <span>
+            <strong id="attention-banner-text">0 unresolved daily problems</strong> need attention first.
+          </span>
+          <button type="button" class="btn" id="focus-daily-btn" style="min-height:36px;padding:6px 12px;font-size:0.85rem;">
+            Focus Daily Issues
+          </button>
+        </div>
+
+        <ul id="problem-list" class="problem-list" aria-label="Logged problems"></ul>
+
+        <div id="empty-state" class="empty-state">
+          <h3 id="empty-title">No problems logged yet</h3>
+          <p id="empty-subtitle">Use the "Log a Problem" form to capture your first issue.</p>
+          <button type="button" class="btn btn-primary" id="empty-action-btn">Log First Problem</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Live Region for Screen Reader Announcements -->
+    <div id="status-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "problemTracker.stepByStep.v1";
+
+      const FREQUENCY_OPTIONS = [
+        { value: "daily", label: "Daily" },
+        { value: "weekly", label: "Weekly" },
+        { value: "monthly", label: "Monthly" },
+        { value: "rarely", label: "Rarely" }
+      ];
+
+      const FREQUENCY_RANK = {
+        daily: 4,
+        weekly: 3,
+        monthly: 2,
+        rarely: 1
+      };
+
+      const VIEW_TITLES = {
+        all: "All Logged Problems",
+        daily: "Needs Attention (Daily Problems)",
+        weekly: "Weekly Problems",
+        monthly: "Monthly Problems",
+        rarely: "Rarely Occurring Problems"
+      };
+
+      const VALID_FREQUENCIES = new Set(FREQUENCY_OPTIONS.map((opt) => opt.value));
+
+      const STATUS_OPTIONS = [
+        { value: "open", label: "Open" },
+        { value: "in_progress", label: "In Progress" },
+        { value: "solved", label: "Solved" }
+      ];
+
+      const STATUS_LABELS = {
+        all: "All Statuses",
+        open: "Open",
+        in_progress: "In Progress",
+        solved: "Solved"
+      };
+
+      const VALID_STATUSES = new Set(STATUS_OPTIONS.map((opt) => opt.value));
+
+      const form = document.getElementById("problem-form");
+      const titleInput = document.getElementById("title-input");
+      const descriptionInput = document.getElementById("description-input");
+      const frequencyInput = document.getElementById("frequency-input");
+      const statusInput = document.getElementById("status-input");
+      const problemList = document.getElementById("problem-list");
+      const emptyState = document.getElementById("empty-state");
+      const emptyTitle = document.getElementById("empty-title");
+      const emptySubtitle = document.getElementById("empty-subtitle");
+      const emptyActionBtn = document.getElementById("empty-action-btn");
+      const problemCount = document.getElementById("problem-count");
+      const problemsHeading = document.getElementById("problems-heading");
+      const sortSelect = document.getElementById("sort-select");
+      const jumpToFormBtn = document.getElementById("jump-to-form-btn");
+      const focusDailyBtn = document.getElementById("focus-daily-btn");
+      const attentionBanner = document.getElementById("attention-banner");
+      const attentionBannerText = document.getElementById("attention-banner-text");
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("clear-search-btn");
+      const statusAnnouncer = document.getElementById("status-announcer");
+
+      const navButtons = Array.from(document.querySelectorAll(".nav-tab[data-filter]"));
+      const statusButtons = Array.from(document.querySelectorAll(".status-tab[data-status-filter]"));
+      const kpiButtons = Array.from(document.querySelectorAll(".kpi-card"));
+
+      let problems = loadProblems();
+      let activeFilter = "all";
+      let activeStatusFilter = "all";
+      let sortOrder = "newest";
+      let searchQuery = "";
+
+      function loadProblems() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? JSON.parse(saved) : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveProblems() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(problems));
+      }
+
+      function announce(message) {
+        statusAnnouncer.textContent = "";
+        window.setTimeout(() => {
+          statusAnnouncer.textContent = message;
+        }, 20);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getTimestampMs(problem) {
+        if (problem.createdAt) {
+          const parsed = new Date(problem.createdAt).getTime();
+          if (!Number.isNaN(parsed)) return parsed;
+        }
+        if (/^\d{10,}$/.test(String(problem.id))) {
+          return Number(problem.id);
+        }
+        return 0;
+      }
+
+      function formatTimestamp(problem) {
+        const raw = problem.createdAt || (/^\d{10,}$/.test(String(problem.id)) ? Number(problem.id) : null);
+        if (!raw) return "Captured earlier";
+        const date = new Date(raw);
+        if (Number.isNaN(date.getTime())) return "Captured earlier";
+        return date.toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
+      }
+
+      function getProblemStatus(problem) {
+        return VALID_STATUSES.has(problem && problem.status) ? problem.status : "open";
+      }
+
+      function syncFrequencyFilterButtons() {
+        navButtons.forEach((btn) => {
+          const isActive = btn.getAttribute("data-filter") === activeFilter;
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+
+        kpiButtons.forEach((card) => {
+          const isActive = card.getAttribute("data-kpi-filter") === activeFilter;
+          card.classList.toggle("is-active", isActive);
+        });
+      }
+
+      function syncStatusFilterButtons() {
+        statusButtons.forEach((btn) => {
+          const isActive = btn.getAttribute("data-status-filter") === activeStatusFilter;
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+
+      function updateDashboardCounts() {
+        const counts = {
+          all: problems.length,
+          daily: 0,
+          weekly: 0,
+          monthly: 0,
+          rarely: 0
+        };
+        const statusCounts = {
+          all: problems.length,
+          open: 0,
+          in_progress: 0,
+          solved: 0
+        };
+        let unresolvedDaily = 0;
+
+        for (const p of problems) {
+          if (VALID_FREQUENCIES.has(p.frequency)) {
+            counts[p.frequency]++;
+          }
+          const status = getProblemStatus(p);
+          statusCounts[status]++;
+          if (p.frequency === "daily" && status !== "solved") {
+            unresolvedDaily++;
+          }
+        }
+
+        document.getElementById("nav-count-all").textContent = counts.all;
+        document.getElementById("nav-count-daily").textContent = counts.daily;
+        document.getElementById("nav-count-weekly").textContent = counts.weekly;
+        document.getElementById("nav-count-monthly").textContent = counts.monthly;
+        document.getElementById("nav-count-rarely").textContent = counts.rarely;
+
+        document.getElementById("status-count-all").textContent = statusCounts.all;
+        document.getElementById("status-count-open").textContent = statusCounts.open;
+        document.getElementById("status-count-in_progress").textContent = statusCounts.in_progress;
+        document.getElementById("status-count-solved").textContent = statusCounts.solved;
+
+        document.getElementById("kpi-total").textContent = counts.all;
+        document.getElementById("kpi-daily").textContent = counts.daily;
+        document.getElementById("kpi-weekly").textContent = counts.weekly;
+        document.getElementById("kpi-monthly").textContent = counts.monthly;
+
+        if (unresolvedDaily > 0 && activeFilter === "all") {
+          attentionBanner.hidden = false;
+          attentionBannerText.textContent = unresolvedDaily === 1
+            ? "1 unresolved daily problem"
+            : `${unresolvedDaily} unresolved daily problems`;
+        } else {
+          attentionBanner.hidden = true;
+        }
+      }
+
+      function getVisibleProblems() {
+        const normalizedQuery = searchQuery.trim().toLowerCase();
+
+        const filtered = problems.filter((p) => {
+          if (activeFilter !== "all" && p.frequency !== activeFilter) {
+            return false;
+          }
+          if (activeStatusFilter !== "all" && getProblemStatus(p) !== activeStatusFilter) {
+            return false;
+          }
+          if (normalizedQuery && !String(p.title || "").toLowerCase().includes(normalizedQuery)) {
+            return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sortOrder === "oldest") {
+            return getTimestampMs(a) - getTimestampMs(b);
+          }
+          if (sortOrder === "frequency") {
+            const rankDiff = (FREQUENCY_RANK[b.frequency] || 0) - (FREQUENCY_RANK[a.frequency] || 0);
+            if (rankDiff !== 0) return rankDiff;
+          }
+          return getTimestampMs(b) - getTimestampMs(a);
+        });
+
+        return filtered;
+      }
+
+      function clearSearch(shouldFocus) {
+        searchQuery = "";
+        searchInput.value = "";
+        render();
+        if (shouldFocus) {
+          searchInput.focus();
+        }
+      }
+
+      function setFilter(nextFilter) {
+        activeFilter = nextFilter;
+        syncFrequencyFilterButtons();
+        render();
+        announce(`Showing ${VIEW_TITLES[activeFilter] || "problems"}.`);
+      }
+
+      function setStatusFilter(nextStatus) {
+        activeStatusFilter = VALID_STATUSES.has(nextStatus) ? nextStatus : "all";
+        syncStatusFilterButtons();
+        render();
+        announce(`Filtering by status: ${STATUS_LABELS[activeStatusFilter] || "All Statuses"}.`);
+      }
+
+      function render() {
+        updateDashboardCounts();
+        clearSearchBtn.hidden = searchQuery.length === 0;
+
+        const visible = getVisibleProblems();
+        const visibleCount = visible.length;
+        const trimmedQuery = searchQuery.trim();
+        const baseHeading = VIEW_TITLES[activeFilter] || "Logged Problems";
+
+        problemsHeading.textContent = activeStatusFilter === "all"
+          ? baseHeading
+          : `${baseHeading} — ${STATUS_LABELS[activeStatusFilter]}`;
+        problemCount.textContent = visibleCount === 1 ? "1 problem" : `${visibleCount} problems`;
+
+        if (problems.length === 0) {
+          problemList.innerHTML = "";
+          emptyState.hidden = false;
+          emptyTitle.textContent = "No problems logged yet";
+          emptySubtitle.textContent = "Use the Log a Problem form to capture your first issue.";
+          emptyActionBtn.textContent = "Log First Problem";
+          emptyActionBtn.dataset.emptyMode = "focus-form";
+          return;
+        }
+
+        if (visibleCount === 0) {
+          problemList.innerHTML = "";
+          emptyState.hidden = false;
+          if (trimmedQuery) {
+            emptyTitle.textContent = activeFilter === "all" && activeStatusFilter === "all"
+              ? "No matching problems"
+              : "No matching problems in this view";
+            emptySubtitle.textContent = `No logged problems in the current filter have a title matching "${trimmedQuery}".`;
+            emptyActionBtn.textContent = "Clear Search";
+            emptyActionBtn.dataset.emptyMode = "clear-search";
+          } else if (activeFilter !== "all" && activeStatusFilter !== "all") {
+            const statusText = STATUS_LABELS[activeStatusFilter].toLowerCase();
+            emptyTitle.textContent = `No ${statusText} ${activeFilter} problems`;
+            emptySubtitle.textContent = "Reset the frequency and status filters to see all logged problems.";
+            emptyActionBtn.textContent = "Reset Filters";
+            emptyActionBtn.dataset.emptyMode = "reset-filters";
+          } else if (activeStatusFilter !== "all") {
+            const statusText = STATUS_LABELS[activeStatusFilter].toLowerCase();
+            emptyTitle.textContent = `No ${statusText} problems`;
+            emptySubtitle.textContent = "Switch back to All statuses or update an existing problem's status.";
+            emptyActionBtn.textContent = "Show All Statuses";
+            emptyActionBtn.dataset.emptyMode = "show-all-statuses";
+          } else {
+            emptyTitle.textContent = `No ${activeFilter} problems`;
+            emptySubtitle.textContent = "Switch back to All Problems or log a new problem with this frequency.";
+            emptyActionBtn.textContent = "Show All Problems";
+            emptyActionBtn.dataset.emptyMode = "show-all";
+          }
+          return;
+        }
+
+        emptyState.hidden = true;
+        problemList.innerHTML = visible.map((problem) => {
+          const freq = VALID_FREQUENCIES.has(problem.frequency) ? problem.frequency : "";
+          const freqClass = freq ? `freq-${freq}` : "";
+          const priorityClass = freq ? `priority-${freq}` : "";
+          const status = getProblemStatus(problem);
+          const selectId = `freq-${escapeHtml(problem.id)}`;
+          const statusSelectId = `status-${escapeHtml(problem.id)}`;
+          const optionsHtml = [
+            !freq ? `<option value="" selected disabled>Unrated</option>` : "",
+            ...FREQUENCY_OPTIONS.map((opt) =>
+              `<option value="${opt.value}" ${freq === opt.value ? "selected" : ""}>${opt.label}</option>`
+            )
+          ].join("");
+          const statusOptionsHtml = STATUS_OPTIONS.map((opt) =>
+            `<option value="${opt.value}" ${status === opt.value ? "selected" : ""}>${opt.label}</option>`
+          ).join("");
+
+          return `
+            <li class="problem-item ${priorityClass} status-${status}">
+              <div class="problem-body">
+                <h3>${escapeHtml(problem.title)}</h3>
+                ${problem.description ? `<p>${escapeHtml(problem.description)}</p>` : ""}
+                <div class="problem-meta">
+                  <label class="frequency-label" for="${selectId}">Frequency:</label>
+                  <select
+                    id="${selectId}"
+                    class="frequency-select ${freqClass}"
+                    data-id="${escapeHtml(problem.id)}"
+                  >
+                    ${optionsHtml}
+                  </select>
+                  <label class="status-label" for="${statusSelectId}">Status:</label>
+                  <select
+                    id="${statusSelectId}"
+                    class="status-select status-${status}"
+                    data-id="${escapeHtml(problem.id)}"
+                  >
+                    ${statusOptionsHtml}
+                  </select>
+                  <time class="problem-timestamp" datetime="${escapeHtml(problem.createdAt || "")}">
+                    Captured ${escapeHtml(formatTimestamp(problem))}
+                  </time>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="delete-btn"
+                data-id="${escapeHtml(problem.id)}"
+                aria-label="Delete problem: ${escapeHtml(problem.title)}"
+              >
+                Delete
+              </button>
+            </li>
+          `;
+        }).join("");
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const title = titleInput.value.trim();
+        const description = descriptionInput.value.trim();
+        const frequency = VALID_FREQUENCIES.has(frequencyInput.value) ? frequencyInput.value : "weekly";
+        const status = VALID_STATUSES.has(statusInput.value) ? statusInput.value : "open";
+        if (!title) {
+          titleInput.focus();
+          return;
+        }
+
+        problems.unshift({
+          id: String(Date.now()),
+          title: title,
+          description: description,
+          frequency: frequency,
+          status: status,
+          createdAt: new Date().toISOString()
+        });
+
+        saveProblems();
+        if (activeFilter !== "all" && activeFilter !== frequency) {
+          activeFilter = "all";
+          syncFrequencyFilterButtons();
+        }
+        if (activeStatusFilter !== "all" && activeStatusFilter !== status) {
+          activeStatusFilter = "all";
+          syncStatusFilterButtons();
+        }
+        const trimmedSearch = searchQuery.trim().toLowerCase();
+        if (trimmedSearch && !title.toLowerCase().includes(trimmedSearch)) {
+          searchQuery = "";
+          searchInput.value = "";
+        }
+        render();
+        form.reset();
+        titleInput.focus();
+        announce(`Added problem: ${title}`);
+      });
+
+      problemList.addEventListener("click", function (event) {
+        const btn = event.target.closest(".delete-btn");
+        if (!btn) return;
+        const id = btn.getAttribute("data-id");
+        const removed = problems.find((p) => p.id === id);
+        problems = problems.filter((p) => p.id !== id);
+        saveProblems();
+        render();
+        if (removed) {
+          announce(`Deleted problem: ${removed.title}`);
+        }
+      });
+
+      problemList.addEventListener("change", function (event) {
+        const freqSelect = event.target.closest(".frequency-select");
+        if (freqSelect) {
+          const id = freqSelect.getAttribute("data-id");
+          const newFreq = freqSelect.value;
+          if (!VALID_FREQUENCIES.has(newFreq)) return;
+          const target = problems.find((p) => p.id === id);
+          if (!target) return;
+          target.frequency = newFreq;
+          saveProblems();
+          render();
+          announce(`Updated frequency for ${target.title} to ${newFreq}.`);
+          return;
+        }
+
+        const statusSelect = event.target.closest(".status-select");
+        if (statusSelect) {
+          const id = statusSelect.getAttribute("data-id");
+          const newStatus = statusSelect.value;
+          if (!VALID_STATUSES.has(newStatus)) return;
+          const target = problems.find((p) => p.id === id);
+          if (!target) return;
+          target.status = newStatus;
+          saveProblems();
+          render();
+          announce(`Updated status for ${target.title} to ${STATUS_LABELS[newStatus] || newStatus}.`);
+        }
+      });
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setFilter(btn.getAttribute("data-filter")));
+      });
+
+      statusButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setStatusFilter(btn.getAttribute("data-status-filter")));
+      });
+
+      kpiButtons.forEach((card) => {
+        card.addEventListener("click", () => setFilter(card.getAttribute("data-kpi-filter")));
+      });
+
+      sortSelect.addEventListener("change", (event) => {
+        sortOrder = event.target.value;
+        render();
+      });
+
+      searchInput.addEventListener("input", (event) => {
+        searchQuery = event.target.value;
+        render();
+      });
+
+      searchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && searchQuery.length > 0) {
+          event.preventDefault();
+          clearSearch(true);
+          announce("Cleared title search.");
+        }
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        clearSearch(true);
+        announce("Cleared title search.");
+      });
+
+      jumpToFormBtn.addEventListener("click", () => {
+        document.getElementById("capture-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        titleInput.focus();
+      });
+
+      focusDailyBtn.addEventListener("click", () => {
+        if (activeStatusFilter === "solved") {
+          activeStatusFilter = "all";
+          syncStatusFilterButtons();
+        }
+        setFilter("daily");
+      });
+
+      emptyActionBtn.addEventListener("click", () => {
+        const mode = emptyActionBtn.dataset.emptyMode;
+        if (mode === "clear-search") {
+          clearSearch(true);
+          announce("Cleared title search.");
+        } else if (mode === "show-all") {
+          setFilter("all");
+        } else if (mode === "show-all-statuses") {
+          setStatusFilter("all");
+        } else if (mode === "reset-filters") {
+          activeFilter = "all";
+          activeStatusFilter = "all";
+          syncFrequencyFilterButtons();
+          syncStatusFilterButtons();
+          render();
+          announce("Reset frequency and status filters.");
+        } else {
+          titleInput.focus();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
