@@ -1,14 +1,14 @@
-# [your name]: Systems Analysis and Design project
+# Mia Baldwin: Systems Analysis and Design project
 
 ## Context
 
 *Fill this in during Lab 3 and keep it current. Sprint reviews are read against it. Note what
 changed and why when you revise it.*
 
-- **My user:** who the system is for (a role and an organization, no personal names)
-- **Their problem:** what goes wrong today, in one or two sentences
-- **The system:** what it does for them, in one sentence
-- **Working alone or in a pair:** (if a pair, your partner's name)
+- **My user:** Working parents and busy college students who currently juggle Outlook Calendar for work alongside separate phone reminders, paper calendars, and notebooks.
+- **Their problem:** Keeping calendar events, to-dos, reminders, and notes split across separate tools makes it easy to miss weekly personal commitments when work runs late and hard to know what to focus on first.
+- **The system:** A free, unified planner web app combining an easy-to-read editable calendar, to-do list, reminders, and notes (plus prioritization help).
+- **Working alone or in a pair:** Working alone
 
 ## Where the work lives
 
