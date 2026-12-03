@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option 2 — Calendar-First Weekly Planner</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 20px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sub { color: #64748b; font-size: 0.9rem; }
+    .btn-primary {
+      background: #0f766e; color: #fff; border: none; border-radius: 8px;
+      padding: 9px 14px; font-weight: 600; cursor: pointer;
+    }
+    .workspace {
+      display: grid; grid-template-columns: 2fr 1fr; gap: 18px;
+    }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .calendar-card, .drawer-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;
+    }
+    .week-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) { .week-grid { grid-template-columns: 1fr; } }
+    .day-col {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 10px; min-height: 310px;
+    }
+    .day-col.today { background: #f0fdfa; border-color: #14b8a6; }
+    .day-header { font-weight: 700; font-size: 0.88rem; margin-bottom: 8px; }
+    .ev {
+      border-radius: 8px; padding: 8px; font-size: 0.8rem; margin-bottom: 8px;
+      border-left: 4px solid;
+    }
+    .ev-work { background: #eff6ff; border-color: #2563eb; }
+    .ev-home { background: #fff7ed; border-color: #ea580c; }
+    .ev-time { font-weight: 700; font-size: 0.75rem; color: #475569; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .tab {
+      border: none; background: #f1f5f9; padding: 7px 12px; border-radius: 8px;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .tab.active { background: #0f172a; color: #fff; }
+    .side-item {
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+    .assumptions {
+      margin-top: 20px; background: #e2e8f0; border-radius: 10px; padding: 14px 16px;
+      font-size: 0.9rem; color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>LifeSync Planner — Option 2: Calendar-First Weekly View</h1>
+        <div class="sub">Week of Dec 1 – Dec 5 · Color-coded Work (blue) and Family/Home (orange)</div>
+      </div>
+      <button class="btn-primary">+ New Event or Reminder</button>
+    </header>
+
+    <div class="workspace">
+      <section class="calendar-card">
+        <strong>Weekly Schedule (Click any day to focus)</strong>
+        <div class="week-grid">
+          <div class="day-col">
+            <div class="day-header">Mon 1</div>
+            <div class="ev ev-work">
+              <div class="ev-time">9:00 AM</div>
+              Team Standup
+            </div>
+            <div class="ev ev-home">
+              <div class="ev-time">6:30 PM</div>
+              Family Dinner Planning
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-header">Tue 2</div>
+            <div class="ev ev-work">
+              <div class="ev-time">1:00 PM</div>
+              Client Check-in
+            </div>
+            <div class="ev ev-home">
+              <div class="ev-time">5:30 PM</div>
+              Take out recycling
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-header">Wed 3</div>
+            <div class="ev ev-work">
+              <div class="ev-time">10:30 AM</div>
+              Project Planning
+            </div>
+          </div>
+          <div class="day-col today">
+            <div class="day-header">Thu 4 (Today)</div>
+            <div class="ev ev-work">
+              <div class="ev-time">2:00 PM</div>
+              Q4 Budget Review
+            </div>
+            <div class="ev ev-home">
+              <div class="ev-time">6:00 PM</div>
+              Weekly Group Meeting (Reminder: 5:20 PM)
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-header">Fri 5</div>
+            <div class="ev ev-work">
+              <div class="ev-time">11:00 AM</div>
+              Submit Expense Report
+            </div>
+            <div class="ev ev-home">
+              <div class="ev-time">4:30 PM</div>
+              Kids' Soccer Practice
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="drawer-card">
+        <div class="tabs">
+          <button class="tab active">To-Dos (3)</button>
+          <button class="tab">Reminders (2)</button>
+          <button class="tab">Notes (3)</button>
+        </div>
+        <div class="side-item">
+          <label><input type="checkbox" /> <strong>Finish budget review slides</strong></label>
+          <div class="sub">Work · Due Today 1:30 PM</div>
+        </div>
+        <div class="side-item">
+          <label><input type="checkbox" /> <strong>Pick up groceries for dinner</strong></label>
+          <div class="sub">Home · Due Today</div>
+        </div>
+        <div class="side-item">
+          <label><input type="checkbox" /> <strong>Weekly bathroom &amp; kitchen reset</strong></label>
+          <div class="sub">Home Chore · Every Thu</div>
+        </div>
+        <div class="side-item" style="background:#fef3c7; border-color:#f59e0b;">
+          <strong>Reminder:</strong> Leave work by 5:20 PM for Weekly Group Meeting (6:00 PM)
+        </div>
+      </aside>
+    </div>
+
+    <div class="assumptions">
+      <strong>What this layout assumes about the user:</strong>
+      This design assumes the user thinks in terms of their whole week first—needing big visual blocks to avoid forgetting family plans and evening commitments. It also assumes they are comfortable switching tabs in the side drawer between to-dos, reminders, and notes so the calendar stays spacious and easy to read.
+    </div>
+  </div>
+</body>
+</html>

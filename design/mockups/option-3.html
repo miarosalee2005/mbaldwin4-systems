@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option 3 — Focus Feed (Timeline + Switchable Sections)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 20px;
+    }
+    .shell { max-width: 760px; margin: 0 auto; }
+    .top-card {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
+    }
+    .top-card h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    .next-up {
+      margin-top: 12px; background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px; padding: 10px 14px; font-size: 0.92rem;
+    }
+    .nav-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    }
+    .nav-btn {
+      flex: 1; min-width: 110px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: #fff; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .mode-bar {
+      display: flex; gap: 8px; margin-bottom: 14px; align-items: center;
+    }
+    .mode-chip {
+      padding: 5px 12px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .mode-chip.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .tag {
+      font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      display: inline-block; margin-right: 6px;
+    }
+    .tag-rem { background: #fef3c7; color: #92400e; }
+    .tag-task { background: #dbeafe; color: #1e40af; }
+    .tag-ev { background: #ccfbf1; color: #0f766e; }
+    .meta { color: #64748b; font-size: 0.84rem; margin-top: 4px; }
+    .assumptions {
+      margin-top: 20px; background: #e2e8f0; border-radius: 10px; padding: 14px 16px;
+      font-size: 0.9rem; color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top-card">
+      <h1>LifeSync Planner — Option 3: Focus Feed</h1>
+      <div>A mobile-friendly single-column timeline that tells you what matters next.</div>
+      <div class="next-up">
+        <strong>Next Priority:</strong> Finish Q4 slides by 1:30 PM, then leave work by <strong>5:20 PM</strong> for Weekly Group Meeting.
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="nav-btn active">Today Feed</button>
+      <button class="nav-btn">Calendar</button>
+      <button class="nav-btn">To-Dos</button>
+      <button class="nav-btn">Notes</button>
+    </div>
+
+    <div class="mode-bar">
+      <span style="font-size:0.85rem; color:#475569; font-weight:600;">Focus Mode:</span>
+      <button class="mode-chip active">All</button>
+      <button class="mode-chip">Work Only</button>
+      <button class="mode-chip">Home &amp; Family Only</button>
+    </div>
+
+    <div class="card">
+      <div>
+        <div><span class="tag tag-task">TO-DO · WORK</span> <strong>Finish slides for budget review</strong></div>
+        <div class="meta">Due Today at 1:30 PM</div>
+      </div>
+      <input type="checkbox" />
+    </div>
+
+    <div class="card">
+      <div>
+        <div><span class="tag tag-ev">EVENT · WORK</span> <strong>Q4 Budget Review Call</strong></div>
+        <div class="meta">2:00 PM – 3:00 PM · Reminder 15 min before</div>
+      </div>
+      <span>2:00 PM</span>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #f59e0b;">
+      <div>
+        <div><span class="tag tag-rem">REMINDER · HOME</span> <strong>Leave work for Weekly Group Meeting</strong></div>
+        <div class="meta">Alert at 5:20 PM so you arrive by 6:00 PM</div>
+      </div>
+      <span>5:20 PM</span>
+    </div>
+
+    <div class="card">
+      <div>
+        <div><span class="tag tag-task">CHORE · HOME</span> <strong>Pick up groceries &amp; wipe counters</strong></div>
+        <div class="meta">Weekly Thursday routine</div>
+      </div>
+      <input type="checkbox" />
+    </div>
+
+    <div class="assumptions">
+      <strong>What this layout assumes about the user:</strong>
+      This design assumes the user feels overwhelmed by seeing everything at once and prefers one chronological "What's next?" feed that works equally well on a phone or laptop. It also assumes the user wants an explicit Work vs. Home focus switch so work tasks do not mentally clutter family time (and vice versa).
+    </div>
+  </div>
+</body>
+</html>
