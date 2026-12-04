@@ -9,6 +9,7 @@ node_modules/
 out/
 dist/
 .vercel/
+*.tsbuildinfo
 
 # python
 __pycache__/

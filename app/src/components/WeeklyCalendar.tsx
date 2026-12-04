@@ -8,6 +8,7 @@ import {
   ReminderItem,
   TodoItem,
 } from "@/types/planner";
+import { DailyForecast } from "@/lib/weather";
 import {
   formatTime12h,
   getReminderDateKey,
@@ -22,8 +23,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  CloudSun,
   Pencil,
   Plus,
+  RefreshCw,
   Trash2,
   X,
 } from "lucide-react";
@@ -33,6 +36,10 @@ interface WeeklyCalendarProps {
   todos: TodoItem[];
   reminders: ReminderItem[];
   filter: CategoryFilter;
+  weatherByDate: Record<string, DailyForecast>;
+  weatherError: string | null;
+  weatherLoading: boolean;
+  onRetryWeather: () => void;
   onAddEvent: (event: Omit<CalendarEvent, "id" | "createdAt">) => void;
   onUpdateEvent: (event: CalendarEvent) => void;
   onDeleteEvent: (id: string) => void;
@@ -45,6 +52,10 @@ export default function WeeklyCalendar({
   todos,
   reminders,
   filter,
+  weatherByDate,
+  weatherError,
+  weatherLoading,
+  onRetryWeather,
   onAddEvent,
   onUpdateEvent,
   onDeleteEvent,
@@ -212,6 +223,24 @@ export default function WeeklyCalendar({
         </div>
       </div>
 
+      {weatherError && (
+        <div
+          role="alert"
+          className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900"
+        >
+          <span>{weatherError}</span>
+          <button
+            type="button"
+            onClick={onRetryWeather}
+            disabled={weatherLoading}
+            className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100"
+          >
+            <RefreshCw className="h-3 w-3" />
+            Retry Weather
+          </button>
+        </div>
+      )}
+
       {weekEvents.length === 0 && (
         <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-center text-sm text-slate-600">
           No events scheduled yet. Add an event to stay ahead of your week.
@@ -222,6 +251,7 @@ export default function WeeklyCalendar({
         {weekDays.map((day) => {
           const dayKey = toDateKey(day);
           const isToday = dayKey === todayKey;
+          const forecast = weatherByDate[dayKey];
           const dayEvents = weekEvents.filter((ev) => ev.eventDate === dayKey);
           const dayTodos = todos.filter((t) => t.dueDate === dayKey);
           const dayReminders = activeReminders.filter(
@@ -246,7 +276,7 @@ export default function WeeklyCalendar({
                   : "border-slate-200 bg-slate-50/70"
               }`}
             >
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-1 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`text-xs font-bold uppercase tracking-wide ${
@@ -271,6 +301,15 @@ export default function WeeklyCalendar({
                   <Plus className="h-3.5 w-3.5" />
                 </button>
               </div>
+
+              {forecast && (
+                <div className="mb-2 inline-flex items-center gap-1 text-[11px] font-medium text-sky-800">
+                  <CloudSun className="h-3 w-3 shrink-0 text-sky-600" />
+                  <span>
+                    {forecast.maxTempF}°/{forecast.minTempF}° {forecast.label}
+                  </span>
+                </div>
+              )}
 
               <div className="flex flex-1 flex-col gap-2">
                 {!hasAnyDayItems ? (

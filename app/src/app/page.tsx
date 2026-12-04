@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Session } from "@supabase/supabase-js";
+import AuthCard from "@/components/AuthCard";
 import WeeklyCalendar from "@/components/WeeklyCalendar";
 import PlannerSections from "@/components/PlannerSections";
 import {
@@ -12,39 +14,128 @@ import {
   TodoItem,
 } from "@/types/planner";
 import {
-  createSamplePlannerData,
   EMPTY_PLANNER_DATA,
   filterByCategory,
   formatDateTimeLabel,
   getComingUpSoonReminders,
-  loadPlannerData,
-  savePlannerData,
 } from "@/lib/planner";
-import { BellRing, Check, Sparkles, Trash2 } from "lucide-react";
-
-function makeId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
+import { getSupabaseClient } from "@/lib/supabase";
+import {
+  fetchAllPlannerData,
+  mapEventRow,
+  mapNoteRow,
+  mapReminderRow,
+  mapTodoRow,
+} from "@/lib/plannerDb";
+import { DailyForecast, WeatherResponse } from "@/lib/weather";
+import { BellRing, Check, LogOut } from "lucide-react";
 
 export default function HomePage() {
+  const [supabase] = useState(() => getSupabaseClient());
+  const [session, setSession] = useState<Session | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
   const [data, setData] = useState<PlannerData>(EMPTY_PLANNER_DATA);
-  const [hydrated, setHydrated] = useState(false);
+  const [loadingData, setLoadingData] = useState(false);
+  const [dbError, setDbError] = useState<string | null>(null);
   const [filter, setFilter] = useState<CategoryFilter>("all");
 
-  useEffect(() => {
-    setData(loadPlannerData());
-    setHydrated(true);
+  const [weatherByDate, setWeatherByDate] = useState<
+    Record<string, DailyForecast>
+  >({});
+  const [weatherLocation, setWeatherLocation] = useState<string | null>(null);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+
+  const loadWeather = useCallback(async () => {
+    setWeatherLoading(true);
+    setWeatherError(null);
+    try {
+      const res = await fetch("/api/weather");
+      const json = (await res.json()) as Partial<WeatherResponse> & {
+        error?: string;
+      };
+      if (!res.ok || !Array.isArray(json.days)) {
+        setWeatherError(
+          json.error ??
+            "Weather forecast could not be loaded right now. Your planner still works normally."
+        );
+        return;
+      }
+      const mapped: Record<string, DailyForecast> = {};
+      for (const day of json.days) {
+        mapped[day.date] = day;
+      }
+      setWeatherByDate(mapped);
+      setWeatherLocation(json.location ?? null);
+    } catch {
+      setWeatherError(
+        "Could not reach the weather route. Please check your connection and try again."
+      );
+    } finally {
+      setWeatherLoading(false);
+    }
   }, []);
 
-  useEffect(() => {
-    if (hydrated) {
-      savePlannerData(data);
+  const loadUserPlanner = useCallback(async () => {
+    if (!supabase) return;
+    setLoadingData(true);
+    setDbError(null);
+    try {
+      const loaded = await fetchAllPlannerData(supabase);
+      setData(loaded);
+    } catch (err) {
+      setDbError(
+        err instanceof Error ? err.message : "Failed to load your planner data."
+      );
+    } finally {
+      setLoadingData(false);
     }
-  }, [data, hydrated]);
+  }, [supabase]);
 
+  useEffect(() => {
+    if (!supabase) {
+      setAuthChecked(true);
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data: sessionData }) => {
+      setSession(sessionData.session);
+      setAuthChecked(true);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      if (!nextSession) {
+        setData(EMPTY_PLANNER_DATA);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [supabase]);
+
+  useEffect(() => {
+    if (session) {
+      loadUserPlanner();
+      loadWeather();
+    }
+  }, [session, loadUserPlanner, loadWeather]);
+
+  if (!authChecked) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-md items-center justify-center px-4">
+        <p className="text-sm text-slate-600">Checking your session...</p>
+      </main>
+    );
+  }
+
+  if (!supabase || !session) {
+    return <AuthCard supabase={supabase} onSignedIn={loadUserPlanner} />;
+  }
+
+  const userId = session.user.id;
   const comingUpSoon = getComingUpSoonReminders(data.reminders);
 
   const filteredEvents = filterByCategory(data.events, filter);
@@ -58,144 +149,295 @@ export default function HomePage() {
     }
   }
 
-  function handleAddEvent(event: Omit<CalendarEvent, "id" | "createdAt">) {
-    const newEvent: CalendarEvent = {
-      ...event,
-      id: makeId(),
-      createdAt: new Date().toISOString(),
-    };
-    setData((prev) => ({ ...prev, events: [...prev.events, newEvent] }));
+  async function handleAddEvent(event: Omit<CalendarEvent, "id" | "createdAt">) {
+    if (!supabase) return;
+    setDbError(null);
+    const { data: inserted, error } = await supabase
+      .from("calendar_events")
+      .insert({
+        user_id: userId,
+        title: event.title,
+        event_date: event.eventDate,
+        start_time: event.startTime || null,
+        end_time: event.endTime || null,
+        category: event.category,
+        notes: event.notes,
+      })
+      .select()
+      .single();
+
+    if (error || !inserted) {
+      setDbError(error?.message ?? "Could not save calendar event.");
+      return;
+    }
+
+    setData((prev) => ({
+      ...prev,
+      events: [...prev.events, mapEventRow(inserted)],
+    }));
     ensureVisibleCategory(event.category);
   }
 
-  function handleUpdateEvent(updated: CalendarEvent) {
+  async function handleUpdateEvent(updated: CalendarEvent) {
+    if (!supabase) return;
+    setDbError(null);
+    const { data: saved, error } = await supabase
+      .from("calendar_events")
+      .update({
+        title: updated.title,
+        event_date: updated.eventDate,
+        start_time: updated.startTime || null,
+        end_time: updated.endTime || null,
+        category: updated.category,
+        notes: updated.notes,
+      })
+      .eq("id", updated.id)
+      .select()
+      .single();
+
+    if (error || !saved) {
+      setDbError(error?.message ?? "Could not update calendar event.");
+      return;
+    }
+
+    const mapped = mapEventRow(saved);
     setData((prev) => ({
       ...prev,
-      events: prev.events.map((ev) => (ev.id === updated.id ? updated : ev)),
+      events: prev.events.map((ev) => (ev.id === mapped.id ? mapped : ev)),
     }));
   }
 
-  function handleDeleteEvent(id: string) {
+  async function handleDeleteEvent(id: string) {
+    if (!supabase) return;
+    setDbError(null);
+    const { error } = await supabase
+      .from("calendar_events")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      setDbError(error.message);
+      return;
+    }
+
     setData((prev) => ({
       ...prev,
       events: prev.events.filter((ev) => ev.id !== id),
     }));
   }
 
-  function handleAddTodo(
+  async function handleAddTodo(
     todo: Omit<TodoItem, "id" | "createdAt" | "completed">
   ) {
-    const newTodo: TodoItem = {
-      ...todo,
-      id: makeId(),
-      completed: false,
-      createdAt: new Date().toISOString(),
-    };
-    setData((prev) => ({ ...prev, todos: [newTodo, ...prev.todos] }));
+    if (!supabase) return;
+    setDbError(null);
+    const { data: inserted, error } = await supabase
+      .from("todos")
+      .insert({
+        user_id: userId,
+        title: todo.title,
+        category: todo.category,
+        due_date: todo.dueDate || null,
+        due_time: todo.dueTime || null,
+        completed: false,
+      })
+      .select()
+      .single();
+
+    if (error || !inserted) {
+      setDbError(error?.message ?? "Could not save task.");
+      return;
+    }
+
+    setData((prev) => ({
+      ...prev,
+      todos: [mapTodoRow(inserted), ...prev.todos],
+    }));
     ensureVisibleCategory(todo.category);
   }
 
-  function handleToggleTodo(id: string) {
+  async function handleToggleTodo(id: string) {
+    if (!supabase) return;
+    const target = data.todos.find((t) => t.id === id);
+    if (!target) return;
+    setDbError(null);
+
+    const { data: saved, error } = await supabase
+      .from("todos")
+      .update({ completed: !target.completed })
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error || !saved) {
+      setDbError(error?.message ?? "Could not update task.");
+      return;
+    }
+
+    const mapped = mapTodoRow(saved);
     setData((prev) => ({
       ...prev,
-      todos: prev.todos.map((t) =>
-        t.id === id ? { ...t, completed: !t.completed } : t
-      ),
+      todos: prev.todos.map((t) => (t.id === id ? mapped : t)),
     }));
   }
 
-  function handleDeleteTodo(id: string) {
+  async function handleDeleteTodo(id: string) {
+    if (!supabase) return;
+    setDbError(null);
+    const { error } = await supabase.from("todos").delete().eq("id", id);
+    if (error) {
+      setDbError(error.message);
+      return;
+    }
     setData((prev) => ({
       ...prev,
       todos: prev.todos.filter((t) => t.id !== id),
     }));
   }
 
-  function handleAddReminder(
+  async function handleAddReminder(
     reminder: Omit<ReminderItem, "id" | "createdAt" | "dismissed">
   ) {
-    const newReminder: ReminderItem = {
-      ...reminder,
-      id: makeId(),
-      dismissed: false,
-      createdAt: new Date().toISOString(),
-    };
+    if (!supabase) return;
+    setDbError(null);
+    const isoTs = new Date(reminder.remindAt).toISOString();
+    const { data: inserted, error } = await supabase
+      .from("reminders")
+      .insert({
+        user_id: userId,
+        message: reminder.message,
+        remind_at: isoTs,
+        category: reminder.category,
+        dismissed: false,
+      })
+      .select()
+      .single();
+
+    if (error || !inserted) {
+      setDbError(error?.message ?? "Could not save reminder.");
+      return;
+    }
+
     setData((prev) => ({
       ...prev,
-      reminders: [...prev.reminders, newReminder],
+      reminders: [...prev.reminders, mapReminderRow(inserted)],
     }));
     ensureVisibleCategory(reminder.category);
   }
 
-  function handleDismissReminder(id: string) {
+  async function handleDismissReminder(id: string) {
+    if (!supabase) return;
+    setDbError(null);
+    const { data: saved, error } = await supabase
+      .from("reminders")
+      .update({ dismissed: true })
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error || !saved) {
+      setDbError(error?.message ?? "Could not dismiss reminder.");
+      return;
+    }
+
+    const mapped = mapReminderRow(saved);
     setData((prev) => ({
       ...prev,
-      reminders: prev.reminders.map((r) =>
-        r.id === id ? { ...r, dismissed: true } : r
-      ),
+      reminders: prev.reminders.map((r) => (r.id === id ? mapped : r)),
     }));
   }
 
-  function handleDeleteReminder(id: string) {
+  async function handleDeleteReminder(id: string) {
+    if (!supabase) return;
+    setDbError(null);
+    const { error } = await supabase.from("reminders").delete().eq("id", id);
+    if (error) {
+      setDbError(error.message);
+      return;
+    }
     setData((prev) => ({
       ...prev,
       reminders: prev.reminders.filter((r) => r.id !== id),
     }));
   }
 
-  function handleSaveNote(note: {
+  async function handleSaveNote(note: {
     id?: string;
     title: string;
     body: string;
     category: Category;
   }) {
+    if (!supabase) return;
+    setDbError(null);
     const now = new Date().toISOString();
+
     if (note.id) {
+      const { data: saved, error } = await supabase
+        .from("notes")
+        .update({
+          title: note.title,
+          body: note.body,
+          category: note.category,
+          updated_at: now,
+        })
+        .eq("id", note.id)
+        .select()
+        .single();
+
+      if (error || !saved) {
+        setDbError(error?.message ?? "Could not update note.");
+        return;
+      }
+
+      const mapped = mapNoteRow(saved);
       setData((prev) => ({
         ...prev,
-        notes: prev.notes.map((n) =>
-          n.id === note.id
-            ? {
-                ...n,
-                title: note.title,
-                body: note.body,
-                category: note.category,
-                updatedAt: now,
-              }
-            : n
-        ),
+        notes: prev.notes.map((n) => (n.id === mapped.id ? mapped : n)),
       }));
     } else {
+      const { data: inserted, error } = await supabase
+        .from("notes")
+        .insert({
+          user_id: userId,
+          title: note.title,
+          body: note.body,
+          category: note.category,
+          updated_at: now,
+        })
+        .select()
+        .single();
+
+      if (error || !inserted) {
+        setDbError(error?.message ?? "Could not save note.");
+        return;
+      }
+
       setData((prev) => ({
         ...prev,
-        notes: [
-          {
-            id: makeId(),
-            title: note.title,
-            body: note.body,
-            category: note.category,
-            createdAt: now,
-            updatedAt: now,
-          },
-          ...prev.notes,
-        ],
+        notes: [mapNoteRow(inserted), ...prev.notes],
       }));
     }
     ensureVisibleCategory(note.category);
   }
 
-  function handleDeleteNote(id: string) {
+  async function handleDeleteNote(id: string) {
+    if (!supabase) return;
+    setDbError(null);
+    const { error } = await supabase.from("notes").delete().eq("id", id);
+    if (error) {
+      setDbError(error.message);
+      return;
+    }
     setData((prev) => ({
       ...prev,
       notes: prev.notes.filter((n) => n.id !== id),
     }));
   }
 
-  const hasAnyData =
-    data.events.length > 0 ||
-    data.todos.length > 0 ||
-    data.reminders.length > 0 ||
-    data.notes.length > 0;
+  async function handleSignOut() {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+  }
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
@@ -205,7 +447,11 @@ export default function HomePage() {
             LifeSync Planner
           </h1>
           <p className="text-sm text-slate-600">
-            One simple space for your Work &amp; Home calendar, to-dos, reminders, and notes.
+            Signed in as{" "}
+            <span className="font-semibold text-slate-800">
+              {session.user.email}
+            </span>
+            {weatherLocation ? ` · Weather: ${weatherLocation}` : ""}
           </p>
         </div>
 
@@ -237,27 +483,31 @@ export default function HomePage() {
             ))}
           </div>
 
-          {!hasAnyData ? (
-            <button
-              type="button"
-              onClick={() => setData(createSamplePlannerData())}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Load Sample Week
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setData(EMPTY_PLANNER_DATA)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Clear Demo Data
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out
+          </button>
         </div>
       </header>
+
+      {dbError && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+        >
+          Database error: {dbError}
+        </div>
+      )}
+
+      {loadingData && (
+        <div className="mb-4 text-xs text-slate-500">
+          Loading your planner from Supabase...
+        </div>
+      )}
 
       {comingUpSoon.length > 0 && (
         <section
@@ -302,6 +552,10 @@ export default function HomePage() {
           todos={filteredTodos}
           reminders={filteredReminders}
           filter={filter}
+          weatherByDate={weatherByDate}
+          weatherError={weatherError}
+          weatherLoading={weatherLoading}
+          onRetryWeather={loadWeather}
           onAddEvent={handleAddEvent}
           onUpdateEvent={handleUpdateEvent}
           onDeleteEvent={handleDeleteEvent}
