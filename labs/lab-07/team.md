@@ -3,12 +3,12 @@
 - **Shared practice repo:** https://github.com/makaylasarsfield-cell/lab07-
 - **Partner:** `makaylasarsfield-cell`
 
-## Part A: Reviewed and Merged Pull Requests
-- **My PR (All / Open / Resolved status filter on `feature/mia-status-filter`):** https://github.com/makaylasarsfield-cell/lab07-/pull/6
-- **Partner's PR:** _[Paste your partner's PR link here once she opens it and you review & approve it]_
+## Part A: Pull Requests
+- **My PR (`feature/mia-status-filter` — All / Open / Resolved status filter in list view):** https://github.com/makaylasarsfield-cell/lab07-/pull/6
+- **Partner's PR (Add a Delete button to each problem):** https://github.com/makaylasarsfield-cell/lab07-/pull/3
 
-## Part B: Merge Conflict
-- **Conflict PRs:** _[Paste links to both `<h1>` title PRs once done]_
-- **How the conflict happened and how we resolved it (write 2 sentences in your own words):**
-
-_[Write your 2 sentences here]_
+## Part B: Merge Conflict (`<h1>` Title)
+- **Title PRs in shared repo:**
+  - https://github.com/makaylasarsfield-cell/lab07-/pull/4
+  - https://github.com/makaylasarsfield-cell/lab07-/pull/5
+- **Status note:** My PR #6 is open and requested for `makaylasarsfield-cell`'s review (Makayla shared her date-filter suggestion, and we are finishing the final approval/merge and our paired `<h1>` conflict pass after class).

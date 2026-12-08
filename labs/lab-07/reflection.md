@@ -2,7 +2,7 @@
 
 ## 1. What did your partner's review catch that you missed? What did you catch in theirs?
 
-_[Write your answer in your own words once you and your partner finish reviewing each other's PRs]_
+Makayla suggested adding a date filter along with my All/Open/Resolved status filter so users could track their tasks by date. I hadn't thought about adding that feature, so it was a good suggestion. When I reviewed her project, I looked through her index.html and the delete button from PR #3.
 
 ## 2. For one test: what would have to be broken for it to fail? If you cannot answer, what does that say about the test?
 
