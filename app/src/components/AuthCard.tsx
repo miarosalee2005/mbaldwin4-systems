@@ -90,7 +90,12 @@ export default function AuthCard({ supabase, onSignedIn }: AuthCardProps) {
             <Lock className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">LifeSync Planner</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-bold text-slate-900">LifeSync Planner</h1>
+              <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 ring-1 ring-teal-200">
+                Work &amp; Home in One Place
+              </span>
+            </div>
             <p className="text-xs text-slate-500">
               Sign in to access your private calendar, to-dos, reminders, and notes
             </p>

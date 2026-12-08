@@ -443,9 +443,14 @@ export default function HomePage() {
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            LifeSync Planner
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              LifeSync Planner
+            </h1>
+            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 ring-1 ring-teal-200">
+              Work &amp; Home in One Place
+            </span>
+          </div>
           <p className="text-sm text-slate-600">
             Signed in as{" "}
             <span className="font-semibold text-slate-800">
