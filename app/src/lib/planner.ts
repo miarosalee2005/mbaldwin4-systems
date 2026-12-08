@@ -48,9 +48,7 @@ export function getWeekDays(anchorDate: Date): Date[] {
 }
 
 export function validateTodoInput(title: string): string | null {
-  if (!title.trim()) {
-    return "Enter a task title before adding.";
-  }
+  void title;
   return null;
 }
 
