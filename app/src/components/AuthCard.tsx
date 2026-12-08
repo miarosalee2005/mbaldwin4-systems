@@ -21,9 +21,14 @@ export default function AuthCard({ supabase, onSignedIn }: AuthCardProps) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md items-center justify-center px-4">
         <div className="w-full rounded-2xl border border-amber-300 bg-amber-50 p-6 shadow-sm">
-          <h1 className="text-lg font-bold text-slate-900">
-            LifeSync Planner — Supabase Setup Needed
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg font-bold text-slate-900">
+              LifeSync Planner — Supabase Setup Needed
+            </h1>
+            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 ring-1 ring-teal-200">
+              Work &amp; Home in One Place
+            </span>
+          </div>
           <p className="mt-2 text-sm text-slate-700">
             Add <code className="rounded bg-white px-1 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
             and{" "}
