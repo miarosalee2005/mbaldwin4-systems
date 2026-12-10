@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Session } from "@supabase/supabase-js";
 import AuthCard from "@/components/AuthCard";
+import AiQuickAddCard from "@/components/AiQuickAddCard";
 import WeeklyCalendar from "@/components/WeeklyCalendar";
 import PlannerSections from "@/components/PlannerSections";
 import {
@@ -552,6 +553,13 @@ export default function HomePage() {
       )}
 
       <div className="space-y-5">
+        <AiQuickAddCard
+          onAddTodo={handleAddTodo}
+          onAddEvent={handleAddEvent}
+          onAddReminder={handleAddReminder}
+          onSaveNote={handleSaveNote}
+        />
+
         <WeeklyCalendar
           events={filteredEvents}
           todos={filteredTodos}
