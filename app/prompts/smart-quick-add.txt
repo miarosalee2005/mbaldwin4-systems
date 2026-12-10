@@ -13,7 +13,8 @@ Choose the best itemType:
 
 Choose the best category:
 - "work": Job, office, manager, client, boss, coworkers, career, or college coursework/classes/assignments.
-- "home": Family, kids, chores, groceries, health/doctor appointments, personal errands, hobbies, or social life.
+- "home": Family, kids, chores, groceries, health/doctor appointments, personal errands, hobbies, social life, or personal/community/evening group meetings.
+- Classify by what the commitment itself is for, not whether the word "work" is mentioned as an obstacle or departure point (for example, leaving work early to attend a personal evening group meeting is "home", not "work").
 
 Keep title concise and clean (strip filler like "remind me to" or "I need to" when possible). Put any extra details in notes, or "" if none. Give a one-sentence reason explaining your classification.
 
