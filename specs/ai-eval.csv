@@ -1,0 +1,11 @@
+id,input,expected,check
+1,Dentist appointment Tuesday at 3pm,event|home,exact match
+2,Finish Q4 budget slides for my manager by Friday,todo|work,exact match
+3,Remind me to leave work at 5:20 PM for the weekly group meeting,reminder|home,exact match
+4,Wifi password for the cabin is PineTree44 and lockbox code is 8192,note|home,exact match
+5,groceries,todo|home,exact match
+6,dntist apointment thursdy 230pm,event|home,exact match
+7,"Weekly group meeting Thursday evening at 6pm — I keep getting stuck finishing work late and missing it",event|home,exact match
+8,"Before tomorrow afternoon I really need to email the client the revised invoice, double check the spreadsheet totals, and update the slide deck before our 4pm call",todo|work,exact match
+9,Systems Analysis lab due Thursday before class,todo|work,exact match
+10,Don't forget to pack lunches tonight at 8pm,reminder|home,exact match
